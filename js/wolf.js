@@ -58,17 +58,17 @@
   @keyframes wz { 0% { opacity: 0; transform: translate(0, 0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(10px, -22px); } }
   @keyframes wsniff { 50% { transform: translateY(-1px) scale(1.12); } }
   .wolf-bubble { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-30%); width: max-content; max-width: min(290px, 80vw); padding: 12px 14px; border-radius: 16px 16px 16px 4px;
-    background: #0e131a; border: 1px solid rgba(166,255,46,.4); color: #eef3ea; font: 500 14px/1.45 var(--body, sans-serif); box-shadow: 0 20px 50px -15px #000; animation: wpop .28s cubic-bezier(.2,.9,.3,1.3); }
+    background: #0e131a; border: 1px solid rgba(124,190,34,.4); color: #eef3ea; font: 500 14px/1.45 var(--body, sans-serif); box-shadow: 0 20px 50px -15px #000; animation: wpop .28s cubic-bezier(.2,.9,.3,1.3); }
   .wolf.right-edge .wolf-bubble { left: auto; right: 10px; transform: none; border-radius: 16px 16px 4px 16px; }
-  .wolf-bubble b { color: var(--lime, #a6ff2e); }
+  .wolf-bubble b { color: var(--lime, #7cbe22); }
   .wolf-menu { display: grid; gap: 6px; margin-top: 10px; }
   .wolf-menu button { all: unset; cursor: pointer; padding: 8px 12px; border-radius: 10px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); font-size: 13px; }
-  .wolf-menu button:hover, .wolf-menu button:focus-visible { background: rgba(166,255,46,.14); color: var(--lime, #a6ff2e); }
+  .wolf-menu button:hover, .wolf-menu button:focus-visible { background: rgba(124,190,34,.14); color: var(--lime, #7cbe22); }
   .wolf-meta { display: flex; justify-content: space-between; margin-top: 8px; font-size: 11px; color: #8b968a; }
   @keyframes wpop { from { opacity: 0; transform: translateX(-30%) scale(.8) translateY(8px); } }
   .wolf-heart { position: fixed; pointer-events: none; z-index: 151; font-size: 18px; animation: wheart 1.2s ease-out forwards; }
   @keyframes wheart { to { opacity: 0; transform: translate(var(--dx), -70px) scale(1.4); } }
-  .wolf-dock { position: fixed; bottom: 16px; left: 16px; z-index: 150; width: 48px; height: 48px; border-radius: 16px; border: 1px solid rgba(166,255,46,.4); background: #0e131a; cursor: pointer; font-size: 22px; display: grid; place-items: center; box-shadow: 0 10px 30px -10px #000; }
+  .wolf-dock { position: fixed; bottom: 16px; left: 16px; z-index: 150; width: 48px; height: 48px; border-radius: 16px; border: 1px solid rgba(124,190,34,.4); background: #0e131a; cursor: pointer; font-size: 22px; display: grid; place-items: center; box-shadow: 0 10px 30px -10px #000; }
   .wolf-dock:hover { transform: translateY(-3px); }
   @media (max-width: 620px) { .wolf { width: 88px; height: 88px; bottom: 8px; } }
   `;
@@ -88,8 +88,8 @@
       <path d="M46 106 C44 88 50 78 60 78 C70 78 76 88 74 106 Z" fill="url(#wbelly)"/>
       <g class="legB"><ellipse cx="44" cy="106" rx="8" ry="5" fill="#6b788b"/></g>
       <g class="legF"><ellipse cx="76" cy="106" rx="8" ry="5" fill="#6b788b"/><path d="M73 106h1M77 106h1" stroke="#3b4554" stroke-width="1.2" stroke-linecap="round"/></g>
-      <path d="M44 72 Q60 82 76 72 L74 78 Q60 87 46 78 Z" fill="#a6ff2e"/>
-      <circle cx="60" cy="83" r="4.5" fill="#d4ff6a" stroke="#4d7a10" stroke-width="1"/><text x="60" y="85.6" text-anchor="middle" font-size="6" font-weight="800" fill="#1d3305" font-family="sans-serif">E</text>
+      <path d="M44 72 Q60 82 76 72 L74 78 Q60 87 46 78 Z" fill="#7cbe22"/>
+      <circle cx="60" cy="83" r="4.5" fill="#a3d94b" stroke="#4d7a10" stroke-width="1"/><text x="60" y="85.6" text-anchor="middle" font-size="6" font-weight="800" fill="#1d3305" font-family="sans-serif">E</text>
       <g class="head">
         <g class="earL"><path d="M30 40 L34 8 L54 28 Z" fill="url(#wfur)"/><path d="M35 32 L37 16 L48 27 Z" fill="#ffb3c7"/></g>
         <g class="earR"><path d="M90 40 L86 8 L66 28 Z" fill="url(#wfur)"/><path d="M85 32 L83 16 L72 27 Z" fill="#ffb3c7"/></g>

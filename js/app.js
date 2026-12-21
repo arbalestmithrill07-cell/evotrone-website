@@ -121,7 +121,7 @@
   pages.home = () => {
     const h = D.home;
     return `
-    <section class="hero"><div class="wrap hero-grid">
+    <section class="hero"><div class="wrap hero-grid has-world">
       <div>
         <a class="eyebrow" href="#/services">${esc(h.eyebrow)}</a>
         <h1 style="margin-top:22px">${h.title.map((t, i) => `<span class="line"><span class="${i === 2 ? 'grad' : ''}">${esc(t)}</span></span>`).join('')}</h1>
@@ -132,11 +132,12 @@
         </form>
         <div class="hero-note">Free AI scan · See what to automate and if hackers can target your site · 20 seconds</div>
       </div>
-      <div class="orb-wrap" aria-hidden="true">
-        <div class="ring"></div><div class="ring r2"></div><div class="orb"></div>
-        <div class="chip c1"><span class="dot"></span> Agents running <b>24/7</b></div>
-        <div class="chip c2">${icon('bolt', 'width="16" height="16" style="color:var(--lime)"')} Leads qualified <b>automatically</b></div>
-        <div class="chip c3">${icon('shield', 'width="16" height="16" style="color:var(--cyan)"')} Audited <b>before deploy</b></div>
+      <div class="world-wrap" id="world">
+        <canvas tabindex="0" role="img" aria-label="Evotrone Digital World: an interactive 3D planet where Evotrone AI agents orbit and send tasks to client cities. Drag or use the arrow keys to spin it."></canvas>
+        <div class="world-tip" hidden></div>
+        <div class="world-badge"><span class="dot"></span> Evotrone Digital World</div>
+        <div class="world-feed"><div class="world-feed-h">AI agents at work <small>live simulation</small></div><ul class="world-feed-list" aria-live="off"></ul></div>
+        <div class="world-hint">Drag to spin · hover an agent</div>
       </div>
     </div></section>
 
@@ -437,6 +438,7 @@
     document.querySelectorAll('.nav a').forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#/' + a || (a === '' && l.getAttribute('href') === '#/')));
     closeMenu();
     enhance(app);
+    if (window.EvoWorld) { const w = document.getElementById('world'); if (w) window.EvoWorld.mount(w); else window.EvoWorld.destroy(); }
     if (a === 'scan') window.Scanner.mount(document.getElementById('scannerMount'), b === 'security' ? 'security' : 'automation');
     setTimeout(() => window.dispatchEvent(new CustomEvent('evo:route', { detail: { page: a || 'home', sub: b } })), 0);
   }
@@ -552,11 +554,11 @@
         if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > H) p.vy *= -1;
         const dm = Math.hypot(p.x - mouse.x, p.y - mouse.y);
         if (dm < 160 * devicePixelRatio) { p.x += (p.x - mouse.x) * .01; p.y += (p.y - mouse.y) * .01; }
-        x.fillStyle = 'rgba(166,255,46,.55)'; x.beginPath(); x.arc(p.x, p.y, 1.4 * devicePixelRatio, 0, 7); x.fill();
+        x.fillStyle = 'rgba(124,190,34,.55)'; x.beginPath(); x.arc(p.x, p.y, 1.4 * devicePixelRatio, 0, 7); x.fill();
       }
       for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
         const d = Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
-        if (d < link) { x.strokeStyle = `rgba(166,255,46,${.13 * (1 - d / link)})`; x.lineWidth = devicePixelRatio; x.beginPath(); x.moveTo(pts[i].x, pts[i].y); x.lineTo(pts[j].x, pts[j].y); x.stroke(); }
+        if (d < link) { x.strokeStyle = `rgba(124,190,34,${.13 * (1 - d / link)})`; x.lineWidth = devicePixelRatio; x.beginPath(); x.moveTo(pts[i].x, pts[i].y); x.lineTo(pts[j].x, pts[j].y); x.stroke(); }
       }
       requestAnimationFrame(frame);
     })();

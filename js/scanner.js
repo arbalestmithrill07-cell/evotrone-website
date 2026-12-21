@@ -173,7 +173,7 @@
     out.innerHTML = `<div class="results">
       ${offline ? `<div class="notice">Live website reading isn't connected on this server, so this plan is based on your industry and domain. Run it on the full Evotrone server for a site-specific scan.</div>` : ''}
       <div class="summary">
-        ${gauge(potential, 'url(#g1)').replace('<svg viewBox="0 0 160 160">', '<svg viewBox="0 0 160 160"><defs><linearGradient id="g1"><stop offset="0" stop-color="#a6ff2e"/><stop offset="1" stop-color="#2ee6ff"/></linearGradient></defs>')}
+        ${gauge(potential, 'url(#g1)').replace('<svg viewBox="0 0 160 160">', '<svg viewBox="0 0 160 160"><defs><linearGradient id="g1"><stop offset="0" stop-color="#7cbe22"/><stop offset="1" stop-color="#3ccf8e"/></linearGradient></defs>')}
         <div>
           <span class="eyebrow">Automation potential</span>
           <h2 style="font-size:clamp(26px,3vw,36px);margin:14px 0 6px">${sig && sig.title ? esc(sig.title) : esc(url)}</h2>
