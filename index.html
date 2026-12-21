@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>AI Automation Services & Solutions | Evotrone</title>
+  <meta name="description" content="Evotrone provides AI Automation Services, AI web development, AI SEO/GEO, chatbots, lead generation, and AI video solutions. Scan your website free to see which manual work you can automate and whether it is at risk from hackers." />
+  <meta property="og:title" content="Evotrone | AI Automation for Businesses" />
+  <meta property="og:description" content="We Build, Audit & Deploy AI automation. Free website automation and security scanner." />
+  <meta name="theme-color" content="#05070a" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <a class="skip" href="#app">Skip to content</a>
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="cursor-glow" aria-hidden="true"></div>
+  <div class="progress" aria-hidden="true"></div>
+
+  <header class="top">
+    <a href="#/" class="logo" aria-label="Evotrone home">
+      <img src="" alt="" class="logo-img" />
+      <span class="logo-mark" aria-hidden="true">E</span>
+      <span class="logo-text">EVOTRONE</span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#/">Home</a>
+      <div class="dd">
+        <a href="#/services">Services</a>
+        <div class="dd-menu" data-menu="services"></div>
+      </div>
+      <a href="#/solutions">Solutions</a>
+      <a href="#/pricing">Pricing</a>
+      <a href="#/about">About</a>
+      <div class="dd">
+        <a href="#/clients">Clients</a>
+        <div class="dd-menu">
+          <a href="#/clients/saas">AI Systems / SaaS</a>
+          <a href="#/clients/web">AI Web Services</a>
+          <a href="#/clients/international">International Clients</a>
+        </div>
+      </div>
+      <div class="dd">
+        <a href="#/projects">Projects</a>
+        <div class="dd-menu">
+          <a href="#/projects">Automation Portfolio</a>
+          <a href="#/saas">SaaS System Projects</a>
+        </div>
+      </div>
+      <a href="#/saas">SaaS Systems</a>
+      <a href="#/contact">Contact</a>
+    </nav>
+    <div class="top-actions">
+      <button class="kbd-btn" id="cmdOpen" aria-label="Open quick search"><span>Search</span><kbd>Ctrl K</kbd></button>
+      <a href="#/scan" class="btn btn-primary btn-sm magnetic">Free Scan</a>
+      <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main id="app" tabindex="-1"></main>
+
+  <footer class="foot">
+    <div class="foot-grid">
+      <div>
+        <div class="logo foot-logo"><span class="logo-mark">E</span><span class="logo-text">EVOTRONE</span></div>
+        <p class="muted" id="footTag"></p>
+        <div class="socials" id="socials"></div>
+      </div>
+      <div>
+        <h4>Services</h4>
+        <div id="footServices" class="foot-links"></div>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <div class="foot-links">
+          <a href="#/about">About Us</a><a href="#/clients">Our Clients</a><a href="#/projects">Projects</a>
+          <a href="#/saas">SaaS System Projects</a><a href="#/pricing">Pricing</a><a href="#/terms">Terms & Conditions</a>
+        </div>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <div class="foot-links" id="footContact"></div>
+      </div>
+    </div>
+    <div class="foot-bottom"><span>© <span id="year"></span> Evotrone. All rights reserved.</span><span>Philippines · Serving clients worldwide</span></div>
+  </footer>
+
+  <!-- Command palette -->
+  <div class="cmd" id="cmd" hidden>
+    <div class="cmd-box" role="dialog" aria-modal="true" aria-label="Quick search">
+      <input id="cmdInput" placeholder="Where do you want to go? Try “pricing”, “scan”, “chatbot”…" autocomplete="off" />
+      <div id="cmdList" class="cmd-list" role="listbox"></div>
+    </div>
+  </div>
+
+  <!-- Chibi wolf pet -->
+  <div id="wolf-root"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/scanner.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/wolf.js"></script>
+</body>
+</html>

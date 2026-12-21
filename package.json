@@ -1,0 +1,14 @@
+{
+  "name": "evotrone-website",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Evotrone 2027 website: AI automation services, Chibi Wolf guide, automation scanner and hacker-risk scanner.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
