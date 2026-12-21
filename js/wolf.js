@@ -10,9 +10,18 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const css = `
-  .wolf { position: fixed; bottom: 14px; left: 0; z-index: 150; width: 118px; height: 118px; transition: left 2.4s cubic-bezier(.45,.05,.35,1); user-select: none; -webkit-user-select: none; }
+  .wolf { position: fixed; bottom: 14px; left: 0; z-index: 150; width: 118px; height: 118px; transition: left 2.4s cubic-bezier(.45,.05,.35,1), bottom .55s cubic-bezier(.3,1.5,.5,1); user-select: none; -webkit-user-select: none; }
   .wolf.fast { transition-duration: .5s; }
-  .wolf-btn { all: unset; cursor: pointer; display: block; width: 100%; height: 100%; border-radius: 30px; }
+  .wolf-btn { all: unset; cursor: grab; display: block; width: 100%; height: 100%; border-radius: 30px; touch-action: none; }
+  .wolf.dragging { transition: none; } .wolf.dragging .wolf-btn { cursor: grabbing; }
+  .wolf.held .bob { animation: wdangle .6s ease-in-out infinite; transform-origin: 60px 22px; }
+  .wolf.held .legF, .wolf.held .legB { transform: translateY(5px); }
+  .wolf.held .tail { animation-duration: .25s; }
+  .wolf.held .mouth-open { opacity: 1; } .wolf.held .mouth-closed { opacity: 0; }
+  .wolf.held svg { filter: drop-shadow(0 26px 22px rgba(0,0,0,.45)); }
+  .wolf.held ellipse:first-child { opacity: 0; }
+  .wolf.bubble-below .wolf-bubble { bottom: auto; top: calc(100% + 6px); }
+  @keyframes wdangle { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
   .wolf-btn:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
   .wolf svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 10px 18px rgba(0,0,0,.5)); }
   .wolf .flip { transform-origin: 60px 60px; transition: transform .35s; }
@@ -115,12 +124,21 @@
   const pupils = el.querySelector('.pupils');
 
   let x = store.get('x', null);
+  let y = store.get('y', null); // distance from the bottom of the screen; null = standing on the ground
   let follow = false, bubble = null, bubbleTimer = null, lastInput = Date.now(), asleep = false, busy = false, menuOpen = false;
   let pets = store.get('pets', 0);
   const hidden = () => store.get('hidden', false);
 
   function width() { return el.offsetWidth || 118; }
   function clampX(v) { return Math.max(8, Math.min(innerWidth - width() - 8, v)); }
+  function ground() { return innerWidth <= 620 ? 8 : 14; }
+  function setY(v, save = true) {
+    if (v == null || v <= ground() + 6) { y = null; el.style.bottom = ''; }
+    else { y = Math.max(ground(), Math.min(innerHeight - width() - 70, v)); el.style.bottom = y + 'px'; }
+    el.classList.toggle('bubble-below', (y || 0) > innerHeight - 420);
+    if (save) store.set('y', y);
+  }
+  function curY() { return y == null ? ground() : y; }
   function place(nx, fast) {
     nx = clampX(nx);
     const dir = nx < x ? 'left' : 'right';
@@ -169,9 +187,10 @@
         <button data-w="human">💬 Talk to a human</button>
         <button data-w="follow">${follow ? '🪑 Stay here' : '🐾 Follow my cursor'}</button>
         <button data-w="trick">✨ Do a trick</button>
+        ${y != null ? '<button data-w="ground">⬇️ Back to the ground</button>' : ''}
         <button data-w="hide">🙈 Tuck ${NAME} away</button>
       </div>
-      <div class="wolf-meta"><span>Pets: ${pets}</span><span>Friendship: ${level()}</span></div>`, { menu: true, sticky: true });
+      <div class="wolf-meta"><span>Pets: ${pets} · Drag me anywhere!</span><span>Friendship: ${level()}</span></div>`, { menu: true, sticky: true });
     b.querySelectorAll('[data-w]').forEach(m => m.addEventListener('click', e => { e.stopPropagation(); action(m.dataset.w); }));
     const first = b.querySelector('button'); if (first) first.focus({ preventScroll: true });
   }
@@ -184,6 +203,7 @@
     if (a === 'human') location.hash = '#/contact';
     if (a === 'follow') { follow = !follow; say(follow ? `I'll follow you! 🐾 Click me to make me stay.` : `Okay, I'll stay right here. 🐺`); }
     if (a === 'trick') trick();
+    if (a === 'ground') { setY(null); mood('jump', 650); say('Back on the ground! 🐾', { ms: 2200 }); }
     if (a === 'hide') setHidden(true);
   }
 
@@ -208,9 +228,58 @@
   }
 
   /* --- interactions --- */
+  /* --- drag & drop (mouse, pen and touch) --- */
+  let drag = null, dragEndAt = 0;
+  btn.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    e.preventDefault(); // no text selection / native image drag while holding Evo
+    drag = { sx: e.clientX, sy: e.clientY, ox: x, oy: curY(), lx: e.clientX, moved: false, id: e.pointerId };
+  });
+  addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+    if (!drag.moved) {
+      if (Math.hypot(dx, dy) < 6) return;
+      drag.moved = true;
+      try { btn.setPointerCapture(drag.id); } catch (_) { /* ignore */ }
+      el.classList.add('dragging', 'held'); el.classList.remove('walk');
+      closeBubble(); wake(); follow = false; busy = true;
+    }
+    if (Math.abs(e.clientX - drag.lx) > 3) { el.classList.toggle('left', e.clientX < drag.lx); drag.lx = e.clientX; }
+    x = clampX(drag.ox + dx); el.style.left = x + 'px';
+    el.classList.toggle('right-edge', x > innerWidth - 320);
+    setY(drag.oy - dy, false);
+  }, { passive: true });
+  function endDrag() {
+    if (!drag) return;
+    const was = drag.moved;
+    drag = null;
+    if (!was) return;
+    dragEndAt = Date.now(); busy = false;
+    el.classList.remove('dragging', 'held');
+    store.set('x', x); store.set('y', y);
+    mood('jump', 650);
+    const lines = y == null ? ['Thanks for the ride! 🐾', 'Wheee! Safe landing. 🐺', 'Back on solid ground! 🌱']
+      : ['Nice view from up here! 👀', 'I\'ll keep watch from here. 🐺', 'Perched and ready! 🐾'];
+    say(lines[Math.floor(Math.random() * lines.length)], { ms: 2600 });
+  }
+  addEventListener('pointerup', endDrag);
+  addEventListener('pointercancel', endDrag);
+
+  // keyboard: arrow keys move Evo when it has focus
+  btn.addEventListener('keydown', e => {
+    const step = e.shiftKey ? 60 : 20;
+    const k = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[e.key];
+    if (!k || menuOpen) return;
+    e.preventDefault();
+    if (k[0]) place(x + k[0], true);
+    if (k[1]) setY(curY() + k[1]);
+  });
+
   let clickTimer = null;
   btn.addEventListener('click', e => {
     e.stopPropagation();
+    if (Date.now() - dragEndAt < 350) return; // that was a drag, not a click
     wake();
     if (follow) { follow = false; say(`Okay, staying here! 🐾`); return; }
     pets++; store.set('pets', pets);
@@ -258,11 +327,11 @@
     if (talk) say(['*yawn* Oh! You\'re back. 🐺', 'I was dreaming about automations… 💤', 'Wha—? I\'m awake! 🐾'][Math.floor(Math.random() * 3)], { ms: 3000 });
   }
 
-  addEventListener('resize', () => place(x == null ? innerWidth - width() - 24 : x, true));
+  addEventListener('resize', () => { place(x == null ? innerWidth - width() - 24 : x, true); if (y != null) setY(y); });
 
   /* --- reactions to the site --- */
   const tips = {
-    home: [`Hi! I'm <b>${NAME}</b> 🐺. Paste your website in the scanner and I'll sniff out what you can automate!`, `Psst… click me for a <b>free hacker-risk check</b> of your website. 🛡️`],
+    home: [`Hi! I'm <b>${NAME}</b> 🐺. Paste your website in the scanner and I'll sniff out what you can automate! You can also drag me anywhere.`,`Psst… click me for a <b>free hacker-risk check</b> of your website. 🛡️`],
     services: ['Not sure which service fits? The free scanner picks for you. 🔎'],
     service: ['Every system we build is audited and tested before it goes live. ✅'],
     pricing: ['Tip: the <b>Growth</b> plans are the most popular. Or scan your site to get a recommendation! 💡'],
@@ -305,6 +374,7 @@
   if (x == null || x > innerWidth) x = innerWidth - width() - 24;
   el.style.left = clampX(x) + 'px';
   el.classList.toggle('right-edge', x > innerWidth - 320);
+  setY(y, false);
   if (hidden()) { el.style.display = 'none'; dock.style.display = 'grid'; } else dock.style.display = 'none';
   window.EvoWolf = { say, trick, openMenu };
 })();
