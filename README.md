@@ -43,3 +43,7 @@ The scanners need the small backend (`/api/scan`), because a browser page cannot
 - Pricing “Activate Now” buttons link to the existing checkout pages on the current evotrone.com store. Update `brand.store` / `path` in `js/data.js` if checkout moves.
 - The contact form opens the visitor's email app addressed to evotroneautomation@gmail.com. Connect it to a form service or CRM webhook for fully automatic lead capture.
 - The scanner is passive: one GET for the homepage and one for the HTTP redirect check. It blocks private and internal addresses and rate-limits each IP to 12 scans per 10 minutes.
+
+## Photos
+
+`assets/img/` holds 163 photos carried over from the old evotrone.com (services, solutions, pricing packages, clients, projects and SaaS systems), converted to WebP. `js/images.js` lists them for the pages. To re-download after changing the old site, run `node tools/grab-images.js .` and then regenerate `js/images.js` from `assets/img/manifest.json`. Animated GIFs from the old site were left out because they appear to be third-party animations.

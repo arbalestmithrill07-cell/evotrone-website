@@ -6,6 +6,59 @@
   const peso = n => '₱' + Number(n).toLocaleString('en-PH');
   window.EVOUtil = { esc, peso };
 
+  /* ---------------- photos (from js/images.js) ---------------- */
+  const IMG = window.EVO_IMG || {};
+  const imgs = g => IMG[g] || [];
+  const imgByOrig = (g, key) => key ? imgs(g).find(i => i.original.includes(key)) : null;
+  const shot = (i, alt, cls = '', cap = '') => `<figure class="shot ${cls}" data-lb="${esc(i.file)}"><img src="${esc(i.file)}" alt="${esc(alt)}" loading="lazy" decoding="async" />${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure>`;
+  const cardImg = (i, alt, zoom = true) => i ? `<div class="card-img" ${zoom ? `data-lb="${esc(i.file)}"` : 'style="cursor:pointer"'}><img src="${esc(i.file)}" alt="${esc(alt)}" loading="lazy" decoding="async" /></div>` : '';
+  const gallerySection = (g, eyebrow, title, alt, wide) => imgs(g).length ? `
+    <section><div class="wrap">
+      <div class="head-block reveal"><span class="eyebrow">${esc(eyebrow)}</span><h2 style="margin-top:18px">${title}</h2></div>
+      <div class="gallery ${wide ? 'wide' : ''}">${imgs(g).map((i, n) => shot(i, `${alt} ${n + 1}`)).join('')}</div>
+    </div></section>` : '';
+  // pricing card image: package page path -> part of the original file name on the old site
+  const PKG_IMG = {
+    '/starter-ai-automation-service': '07_29_14', '/ai-automation-growth-membership': '07_30_38', '/enterprise-automation-membership': '07_31_39',
+    '/ai-lead-generation-system-starter-package': '03_15_19', '/ai-lead-generation-system-enterprise-package': '03_16_30',
+    '/ai-chatbot-solution-starter-package': 'dvelopment-starter', '/ai-chatbot-development-growth-package': 'devvelopment-growth', '/enterprise-ai-automation-package': 'development-enterprise',
+    '/ai-website-starter-package': 'd703aa04', '/ai-website-growth-package': '5a904894', '/ai-website-and-app-enterprise-package': 'dfe55569',
+    '/starter-seo-and-geo-package': 'seo-geo-starter', '/ai-growth-seo-and-geo-package': 'seo-geo-growth', '/ai-enterprise-seo-and-geo-package': 'seo-geo-enterprise',
+    '/ai-super-novice-youtube-service-package': 'super-novice', '/ai-swordsman-youtube-growth-package': 'swordsman', '/ai-holy-crusader-video-content-service-package': 'holy-crusader',
+    '/ai-auto-clip-video-starter-packages': 'clip-video-starter', '/ai-auto-clip-video-growth-packages': 'clip-video-growth', '/ai-auto-clip-video-enterprise-package': 'clip-video-enterprise'
+  };
+
+  // portfolio cards (same order as D.portfolio) -> [image group, index]
+  const PORTFOLIO_IMG = [['clients/saas', 0], ['clients/saas', 1], ['clients/international', 0], ['clients/international', 2], ['clients/web', 2], ['clients/web', 1]];
+
+  /* lightbox: click any photo to view it full screen */
+  function openLightbox(start) {
+    const all = [...new Set([...app.querySelectorAll('[data-lb]')].map(e => e.dataset.lb))];
+    let i = Math.max(0, all.indexOf(start));
+    const lb = document.createElement('div');
+    lb.className = 'lightbox'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', 'Photo viewer');
+    lb.innerHTML = `<img alt="" /><button class="lb-close" aria-label="Close">✕</button>${all.length > 1 ? '<button class="lb-prev" aria-label="Previous photo">‹</button><button class="lb-next" aria-label="Next photo">›</button>' : ''}<div class="lb-count"></div>`;
+    const im = lb.querySelector('img'), cnt = lb.querySelector('.lb-count');
+    const show = () => { im.src = all[i]; cnt.textContent = `${i + 1} / ${all.length}`; };
+    const close = () => { lb.remove(); removeEventListener('keydown', key); document.body.style.overflow = ''; };
+    const step = d => { i = (i + d + all.length) % all.length; show(); };
+    const key = e => { if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); };
+    lb.addEventListener('click', e => {
+      if (e.target.closest('.lb-prev')) return step(-1);
+      if (e.target.closest('.lb-next')) return step(1);
+      if (e.target === lb || e.target.closest('.lb-close')) close();
+    });
+    addEventListener('keydown', key);
+    document.body.style.overflow = 'hidden';
+    document.body.appendChild(lb); show(); lb.querySelector('.lb-close').focus();
+  }
+  app.addEventListener('click', e => {
+    const t = e.target.closest('[data-lb]');
+    if (!t) return;
+    e.preventDefault(); e.stopPropagation();
+    openLightbox(t.dataset.lb);
+  });
+
   /* ---------------- shared blocks ---------------- */
   const arrow = '<span class="arrow">→</span>';
   const pageHero = (crumb, eyebrow, title, text, extra = '') => `
@@ -95,7 +148,7 @@
         <h2 style="margin-top:18px">${esc(h.whyTitle)}</h2>
         <p class="lead">${esc(h.whyText)}</p>
       </div>
-      <div class="grid g3">${h.pillars.map(p => `<div class="card reveal tilt"><div class="ico">${icon(p.icon)}</div><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p></div>`).join('')}</div>
+      <div class="grid g3">${h.pillars.map((p, i) => `<div class="card reveal tilt">${imgs('home')[i + 1] ? `<img class="pillar-img" src="${esc(imgs('home')[i + 1].file)}" alt="${esc(p.title)} illustration" loading="lazy" />` : `<div class="ico">${icon(p.icon)}</div>`}<h3>${esc(p.title)}</h3><p>${esc(p.text)}</p></div>`).join('')}</div>
     </div></section>
 
     <section><div class="wrap">
@@ -157,6 +210,7 @@
       <div class="head-block reveal"><span class="eyebrow">${esc(s.sysEyebrow)}</span><h2 style="margin-top:18px">${esc(s.sysTitle)}</h2><p class="lead">${esc(s.sysText)}</p></div>
       <div class="bento">${D.services.map(serviceCard).join('')}</div>
     </div></section>
+    ${gallerySection('services/overview', 'Inside Evotrone', 'How our AI systems work', 'Evotrone AI automation services', true)}
     ${ctaBand(s.ctaEyebrow, s.ctaTitle, s.ctaText)}
     ${contactBlock()}`;
   };
@@ -173,6 +227,7 @@
         <div class="timeline" style="margin-top:18px">${D.clientsSaas.process.map(p => `<p><b>${esc(p.title)}:</b> <span class="muted">${esc(p.text)}</span></p>`).join('')}</div>
       </div>
     </div></section>
+    ${gallerySection('services/' + s.slug, 'Step by step', `How we deliver ${esc(s.name)}`, s.name, true)}
     ${pk ? `<section><div class="wrap"><div class="head-block reveal"><span class="eyebrow">Packages</span><h2 style="margin-top:18px">${esc(pk.label)} pricing</h2></div>
       <div class="grid g3">${pk.packages.map(priceCard).join('')}</div></div></section>` : ''}
     <section><div class="wrap"><div class="head-block reveal"><span class="eyebrow">More services</span></div>
@@ -193,6 +248,7 @@
         .map(([i, t, p]) => `<div class="card reveal tilt"><div class="ico">${icon(i)}</div><h3>${t}</h3><p>${p}</p></div>`).join('')}
       </div>
     </div></section>
+    ${gallerySection('solutions', 'Our AI Solutions', 'Problems we solve, industries we serve &amp; results', 'Evotrone solutions', true)}
     <section><div class="wrap"><div class="head-block reveal"><span class="eyebrow">By industry</span><h2 style="margin-top:18px">Solutions built for your industry</h2></div>
       <div class="grid g4">${D.saas.map(s => `<a class="card reveal tilt" href="#/saas/${s.slug}"><div class="ico">${icon(s.icon)}</div><h3 style="font-size:18px">${esc(s.name)}</h3><p style="font-size:14px">${esc(s.text)}</p></a>`).join('')}</div>
     </div></section>
@@ -201,6 +257,7 @@
 
   function priceCard(p) {
     return `<div class="card price-card reveal ${p.popular ? 'popular' : ''}">
+      ${cardImg(imgByOrig('pricing', PKG_IMG[p.path]), p.name)}
       ${p.popular ? '<span class="badge">Most popular</span>' : ''}
       <h3 style="padding-right:90px">${esc(p.name)}</h3>
       <p style="font-size:14px">${esc(p.tag)}</p>
@@ -268,7 +325,7 @@
     return `
     ${pageHero('<a href="#/clients">Our Clients</a> / AI Systems', 'Our Clients for AI Systems / SaaS', esc(c.title), c.text)}
     <section style="padding-top:10px"><div class="wrap">
-      <div class="grid g2">${c.clients.map(x => `<div class="card reveal tilt"><span class="tag">${esc(x.industry)}</span><h3 style="margin-top:10px">${esc(x.name)}</h3><p>${esc(x.system)}</p></div>`).join('')}</div>
+      <div class="grid g2">${c.clients.map((x, i) => `<div class="card reveal tilt">${cardImg(imgs('clients/saas')[i], `${x.name} ${x.system}`)}<span class="tag">${esc(x.industry)}</span><h3 style="margin-top:10px">${esc(x.name)}</h3><p>${esc(x.system)}</p></div>`).join('')}</div>
     </div></section>
     <section><div class="wrap"><div class="head-block reveal"><span class="eyebrow">What We Build</span></div>
       <div class="grid g3">${c.build.map((b, i) => `<div class="card reveal tilt"><div class="ico">${icon(['doc', 'magnet', 'chart', 'users', 'bolt', 'web'][i])}</div><h3>${esc(b.title)}</h3><p>${esc(b.text)}</p></div>`).join('')}</div>
@@ -285,29 +342,32 @@
   pages.clientsWeb = () => `
     ${pageHero('<a href="#/clients">Our Clients</a> / Web Services', 'Our Clients for Website Services', 'Websites that <span class="grad">work for the business</span>', 'A selection of businesses whose websites we designed and built.')}
     <section style="padding-top:10px"><div class="wrap grid g2">
-      ${D.clientsWeb.map(c => `<div class="card reveal tilt"><span class="tag">${esc(c.industry)}</span><h3 style="margin-top:10px">${esc(c.name)}</h3><p>${esc(c.text)}</p></div>`).join('')}
+      ${D.clientsWeb.map((c, i) => `<div class="card reveal tilt">${cardImg(imgs('clients/web')[i], `${c.name} website`)}<span class="tag">${esc(c.industry)}</span><h3 style="margin-top:10px">${esc(c.name)}</h3><p>${esc(c.text)}</p></div>`).join('')}
     </div></section>
     ${contactBlock()}`;
 
   pages.clientsIntl = () => `
     ${pageHero('<a href="#/clients">Our Clients</a> / International', 'International Clients', 'Featured <span class="grad">international</span> projects', 'Clients that we serve across Australia and the United States.')}
     <section style="padding-top:10px"><div class="wrap grid g2">
-      ${D.clientsIntl.map(c => `<div class="card reveal tilt"><div class="row"><span class="tag">${esc(c.country)}</span><span class="tag">${esc(c.type)}</span></div><h3 style="margin-top:10px">${esc(c.name)}</h3><p class="muted" style="margin-bottom:10px">${esc(c.role)}</p><p>${esc(c.text)}</p></div>`).join('')}
+      ${D.clientsIntl.map((c, i) => `<div class="card reveal tilt"><div class="row"><span class="tag">${esc(c.country)}</span><span class="tag">${esc(c.type)}</span></div><h3 style="margin-top:10px">${esc(c.name)}</h3><p class="muted" style="margin-bottom:10px">${esc(c.role)}</p><p>${esc(c.text)}</p>
+        ${imgs('clients/international').slice(i * 2, i * 2 + 2).length ? `<div class="gallery" style="grid-template-columns:1fr 1fr;gap:10px;margin-top:20px">${imgs('clients/international').slice(i * 2, i * 2 + 2).map((im, n) => shot(im, `${c.name} project ${n + 1}`, 'crop')).join('')}</div>` : ''}</div>`).join('')}
     </div></section>
     ${contactBlock()}`;
 
   pages.projects = () => `
     ${pageHero('Projects', 'Automation Portfolio', 'Featured <span class="grad">projects</span>', 'Automation, AI systems and websites we have built and shipped.')}
     <section style="padding-top:10px"><div class="wrap grid g3">
-      ${D.portfolio.map(p => `<div class="card reveal tilt"><div class="mock" style="margin-bottom:18px"><div class="mock-bar"><i></i><i></i><i></i></div><div class="mock-body"><div class="mock-row" style="width:70%"></div><div class="mock-row" style="width:45%"></div><div class="bars" style="height:60px">${[40, 70, 55, 90, 65, 80].map(v => `<span style="height:${v}%"></span>`).join('')}</div></div></div>
-        <h3 style="font-size:19px">${esc(p.title)}</h3><p class="muted" style="font-size:13px;margin-bottom:8px">${esc(p.client)}</p><p style="font-size:14px">${esc(p.text)}</p><div style="margin-top:14px">${p.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div></div>`).join('')}
+      ${D.portfolio.map((p, k) => { const [g, n] = PORTFOLIO_IMG[k] || []; const im = g ? imgs(g)[n] : null; return `<div class="card reveal tilt">${im ? cardImg(im, p.title) : `<div class="mock" style="margin-bottom:18px"><div class="mock-bar"><i></i><i></i><i></i></div><div class="mock-body"><div class="mock-row" style="width:70%"></div><div class="mock-row" style="width:45%"></div><div class="bars" style="height:60px">${[40, 70, 55, 90, 65, 80].map(v => `<span style="height:${v}%"></span>`).join('')}</div></div></div>`}
+        <h3 style="font-size:19px">${esc(p.title)}</h3><p class="muted" style="font-size:13px;margin-bottom:8px">${esc(p.client)}</p><p style="font-size:14px">${esc(p.text)}</p><div style="margin-top:14px">${p.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div></div>`; }).join('')}
     </div></section>
+    ${imgs('projects').length ? `<section style="padding-top:0"><div class="wrap"><div class="head-block reveal"><span class="eyebrow">Automation platforms we build on</span></div>
+      <div class="tool-logos reveal">${imgs('projects').map((i, n) => `<img src="${esc(i.file)}" alt="Automation platform logo ${n + 1}" loading="lazy" />`).join('')}</div></div></section>` : ''}
     ${ctaBand('SaaS System Projects', 'Need a system built for your industry?', 'Explore our ready-made SaaS systems for 11 industries.', `<a class="btn btn-primary magnetic" href="#/saas">SaaS System Projects ${arrow}</a>`)}`;
 
   pages.saas = () => `
     ${pageHero('SaaS System Projects', 'SaaS System Projects', 'AI-powered SaaS systems for <span class="grad">every industry</span>', 'From consulting and strategy development to implementation and support, our comprehensive services can help your business thrive. Pick your industry to see what the system does.')}
     <section style="padding-top:10px"><div class="wrap grid g3">
-      ${D.saas.map(s => `<a class="card saas-card reveal tilt" href="#/saas/${s.slug}"><div class="ico">${icon(s.icon)}</div><h3>${esc(s.name)} SaaS System</h3><p>${esc(s.text)}</p><span class="card-link">View system ${arrow}</span></a>`).join('')}
+      ${D.saas.map(s => `<a class="card saas-card reveal tilt" href="#/saas/${s.slug}">${cardImg(imgs('saas/' + s.slug)[0], `${s.name} SaaS system screenshot`, false)}<div class="ico">${icon(s.icon)}</div><h3>${esc(s.name)} SaaS System</h3><p>${esc(s.text)}</p><span class="card-link">View system ${arrow}</span></a>`).join('')}
     </div></section>
     ${contactBlock()}`;
 
@@ -315,17 +375,20 @@
     const s = D.saas.find(x => x.slug === slug);
     if (!s) return pages.notfound();
     const kpis = [['AI', 'built in'], ['24/7', 'online'], ['Mobile', 'first']];
+    const shots = imgs('saas/' + slug);
     return `
     ${pageHero(`<a href="#/saas">SaaS System Projects</a> / ${esc(s.name)}`, `${s.name} SaaS System`, `${esc(s.name)} <span class="grad">SaaS System</span>`, s.text)}
     <section style="padding-top:10px"><div class="wrap saas-detail">
       <div class="card reveal"><h3>Core features</h3><ul class="checks">${s.features.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
         <div class="row" style="margin-top:26px"><a class="btn btn-primary magnetic" href="#/contact">Request a demo ${arrow}</a><a class="btn btn-ghost" href="#/scan">Scan my website</a></div></div>
-      <div class="mock reveal"><div class="mock-bar"><i></i><i></i><i></i></div><div class="mock-body">
+      ${shots.length ? `<div class="mock reveal"><div class="mock-bar"><i></i><i></i><i></i></div>${shot(shots[0], `${s.name} SaaS system screenshot`)}</div>` : `<div class="mock reveal"><div class="mock-bar"><i></i><i></i><i></i></div><div class="mock-body">
         <div class="mock-kpis">${kpis.map(([v, l]) => `<div>${v}<small>${l}</small></div>`).join('')}</div>
         <div class="bars">${[30, 55, 45, 70, 60, 85, 75, 95].map(v => `<span style="height:${v}%"></span>`).join('')}</div>
         <div class="mock-row" style="width:80%"></div><div class="mock-row" style="width:60%"></div><div class="mock-row" style="width:40%"></div>
-      </div></div>
+      </div></div>`}
     </div></section>
+    ${shots.length > 1 ? `<section style="padding-top:0"><div class="wrap"><div class="head-block reveal"><span class="eyebrow">Screens</span><h2 style="margin-top:18px">Inside the ${esc(s.name)} system</h2></div>
+      <div class="gallery wide">${shots.slice(1).map((im, n) => shot(im, `${s.name} SaaS system screen ${n + 2}`)).join('')}</div></div></section>` : ''}
     <section><div class="wrap"><div class="head-block reveal"><span class="eyebrow">Other industries</span></div>
       <div class="grid g4">${D.saas.filter(x => x.slug !== slug).slice(0, 4).map(o => `<a class="card reveal tilt" href="#/saas/${o.slug}"><div class="ico">${icon(o.icon)}</div><h3 style="font-size:18px">${esc(o.name)}</h3></a>`).join('')}</div></div></section>
     ${contactBlock()}`;
